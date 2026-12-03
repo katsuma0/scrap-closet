@@ -1,8 +1,8 @@
 # Demo closet
 
-`closet.json` is the closet the web app opens on at its GitHub Pages address (`*.github.io`), the first time someone visits with an empty closet. Visitors can look around, mix outfits and open the looks; their changes stay in their own browser. A note above the closet says it is a demo, with *Start my own* (an empty closet) and *Got it*. Clear everything in More also starts an empty closet, and the demo does not come back.
+`closet.json` is the closet the web app opens on when it is published on the web (GitHub Pages, at katsuma.ca/scrap-closet or the github.io address), the first time someone visits with an empty closet. Visitors can look around, mix outfits and open the looks; their changes stay in their own browser. A note above the closet says it is a demo, with *Start my own* (an empty closet) and *Got it*. Clear everything in More also starts an empty closet, and the demo does not come back.
 
-Anywhere else the demo is not loaded, unless the address ends in `?demo` (for trying it locally, e.g. `http://localhost:8080/?demo`). The iPhone app never has it: this folder is not copied into the app, and the app always starts with the user's own closet.
+On a computer the app is being worked on (localhost or a home network address) the demo is not loaded, unless the address ends in `?demo` (e.g. `http://localhost:8080/?demo`). The iPhone app never has it: this folder is not copied into the app, and the app always starts with the user's own closet.
 
 ## The file
 

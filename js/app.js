@@ -4057,8 +4057,10 @@ const demoState = () => { try { return localStorage.getItem(DEMO_KEY); } catch {
 const setDemo = (v) => { try { localStorage.setItem(DEMO_KEY, v); } catch { /* asked again next time */ } };
 async function loadDemo() {
   if (inApp() || nativeChrome() || location.protocol === 'closet:' || location.protocol === 'file:') return false;
-  // only on the published site (or with ?demo in the address, to try it elsewhere)
-  if (!/\.github\.io$/.test(location.hostname) && !/[?&]demo(=|&|$)/.test(location.search)) return false;
+  // on the published site (GitHub Pages, under any domain), not on a computer the app is being worked on,
+  // unless the address asks for it with ?demo
+  const local = /^(localhost|127\.|0\.0\.0\.0|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname) || location.hostname.endsWith('.local');
+  if (local && !/[?&]demo(=|&|$)/.test(location.search)) return false;
   if (demoState() || state.items.length || state.outfits.length) return false;
   showLoading('Opening the demo closet');
   try {
