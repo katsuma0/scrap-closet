@@ -947,3 +947,11 @@ html.locked body { height: auto; min-height: 100%; }
 .drop-hint > div { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 34px 44px; border-radius: 28px; border: 2px dashed var(--sage-deep); background: var(--bg); color: var(--ink); box-shadow: var(--shadow-md); }
 .drop-hint svg { width: 34px; height: 34px; color: var(--sage-deep); }
 .drop-hint b { font-weight: 500; font-size: calc(16px * var(--ts)); }
+
+/* ---------- the web demo's note ---------- */
+.demo-note { display: flex; flex-direction: column; gap: 12px; margin: 2px 0 16px; padding: 14px 16px; border-radius: 20px; background: color-mix(in srgb, var(--sage) 18%, var(--card)); color: var(--ink-2); font-size: calc(14px * var(--ts)); line-height: 1.45; transition: opacity .25s var(--ease), transform .25s var(--ease); }
+.demo-note b { color: var(--ink); font-weight: 600; }
+.demo-note.out { opacity: 0; transform: translateY(-6px); }
+.dn-btns { display: flex; gap: 8px; }
+.dn-btns .btn { flex: 1; height: 42px; font-size: calc(14px * var(--ts)); }
+@media (min-width: 600px) { .demo-note { flex-direction: row; align-items: center; justify-content: space-between; } .dn-btns { flex: none; } .dn-btns .btn { flex: none; padding: 0 18px; } }

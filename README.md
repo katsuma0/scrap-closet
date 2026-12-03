@@ -35,6 +35,6 @@ It's a static web app (no build step). Serve the folder and open it on your phon
 python3 -m http.server 8080
 ```
 
-Or enable GitHub Pages for the repo. On iPhone, open in Safari → Share → *Add to Home Screen* for a full-screen app. Everything is stored privately on the device (IndexedDB); use More → Backup to export.
+Or enable GitHub Pages for the repo: there the web app opens on a demo closet the first time (see `demo/README.md`). On iPhone, open in Safari → Share → *Add to Home Screen* for a full-screen app. Everything is stored privately on the device (IndexedDB); use More → Backup to export.
 
 The serif typeface, Cormorant Garamond, is bundled in `css/fonts` under the SIL Open Font License (`css/fonts/OFL.txt`).

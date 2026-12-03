@@ -880,6 +880,8 @@ function totals() {
 function renderCloset() {
   const root = $('#view-closet');
   root.innerHTML = '';
+  const note = state.items.length && !sel.on && !reorder.on ? demoNote() : null;
+  if (note) root.append(note);
 
   if (!state.items.length) {
     resetClosetFilters();
@@ -3733,6 +3735,7 @@ function settingsPanel() {
     try { localStorage.removeItem(BRANDS_KEY); localStorage.removeItem(TYPES_KEY); } catch { /* nothing kept */ }
     typePrefs.hidden = {}; typePrefs.custom = {};
     state.items = []; state.outfits = []; resetMix(); imgCache.clear(); resetClosetFilters(); render(); toast('Cleared');
+    if (demoState() === 'loaded') setDemo('cleared'); // the demo does not come back
   } });
   return c;
 }
@@ -4043,6 +4046,50 @@ function bindIpad() {
   });
 }
 
+/*
+ * The web demo (GitHub Pages): a first visit with an empty closet opens on the closet in demo/closet.json, so
+ * there is something to look around. It is loaded once; after that the visitor's changes stay in their browser,
+ * and Clear everything gives them an empty closet of their own. The iOS app never has the demo (the folder is
+ * not copied into it, and the app is recognised besides).
+ */
+const DEMO_KEY = 'closet.demo';
+const demoState = () => { try { return localStorage.getItem(DEMO_KEY); } catch { return 'off'; } };
+const setDemo = (v) => { try { localStorage.setItem(DEMO_KEY, v); } catch { /* asked again next time */ } };
+async function loadDemo() {
+  if (inApp() || nativeChrome() || location.protocol === 'closet:' || location.protocol === 'file:') return false;
+  // only on the published site (or with ?demo in the address, to try it elsewhere)
+  if (!/\.github\.io$/.test(location.hostname) && !/[?&]demo(=|&|$)/.test(location.search)) return false;
+  if (demoState() || state.items.length || state.outfits.length) return false;
+  showLoading('Opening the demo closet');
+  try {
+    await painted();
+    const res = await fetch('demo/closet.json', { cache: 'no-cache' });
+    if (!res.ok) { setDemo('none'); return false; }
+    const data = await res.json();
+    for (const it of data.items || []) await db.put('items', it);
+    for (const o of data.outfits || []) await db.put('outfits', o);
+    setDemo('loaded');
+    await load();
+    return true;
+  } catch { return false; /* tried again on the next visit */ } finally { hideLoading(); }
+}
+/** A short note above the demo closet: what it is, and a way to start an empty one. */
+function demoNote() {
+  if (demoState() !== 'loaded') return null;
+  try { if (localStorage.getItem('closet.demoNote') === 'off') return null; } catch { /* shown */ }
+  const n = h(`<div class="demo-note" role="note"><div><b>This is a demo closet.</b> Look around, mix outfits and open the looks; changes stay in this browser.</div>
+    <div class="dn-btns"><button class="btn soft" data-a="own">Start my own</button><button class="btn" data-a="ok">Got it</button></div></div>`);
+  press($('[data-a=ok]', n), { tap: () => { try { localStorage.setItem('closet.demoNote', 'off'); } catch { /* shown again */ } n.classList.add('out'); setTimeout(() => { n.remove(); }, 260); } });
+  press($('[data-a=own]', n), { tap: async () => {
+    if (!(await confirmSheet('Start your own closet?', 'The demo items and looks are removed from this browser.', 'Start empty'))) return;
+    await db.clear('items'); await db.clear('outfits');
+    state.items = []; state.outfits = []; resetMix(); imgCache.clear(); resetClosetFilters();
+    setDemo('cleared');
+    render(); toast('Your closet is ready');
+  } });
+  return n;
+}
+
 (async function boot() {
   applyPrefs(false);
   window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => { applyPrefs(false); render(); });
@@ -4050,6 +4097,7 @@ function bindIpad() {
   bindIpad();
   await load();
   render();
+  if (await loadDemo()) render();
   if (nativeChrome()) document.documentElement.classList.add('native-bar');
   postChrome();
   setTimeout(edgeOlderPieces, 900);
